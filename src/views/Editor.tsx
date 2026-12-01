@@ -3,6 +3,7 @@ import type { Deck, Field } from '../lib/types';
 import { getDeck, saveDeck } from '../lib/store';
 import { createSlide, types } from '../slides';
 import { t as tr, useLang } from '../lib/i18n';
+import { fieldValue } from '../lib/fields';
 import { cloudReady, cloudSaveDeck, useCloudStatus } from '../lib/cloud';
 import { Logo } from './Brand';
 import { ImageInput } from './ImageInput';
@@ -10,6 +11,7 @@ import { SlidePicker } from './SlidePicker';
 import { PhoneView } from './PhoneView';
 
 function FieldInput({ f, value, onChange }: { f: Field; value: any; onChange: (v: any) => void }) {
+  if (f.kind === 'list' && !Array.isArray(value)) value = []; // zusätzlicher Schutz, falls ein Import Unsinn enthält
   if (f.kind === 'textarea')
     return <textarea value={value} onInput={(e) => onChange((e.target as HTMLTextAreaElement).value)} />;
   if (f.kind === 'select')
@@ -111,7 +113,7 @@ export function Editor({ id }: { id: string }) {
                   {f.label}
                   <FieldInput
                     f={f}
-                    value={slide.data[f.key]}
+                    value={fieldValue(f, slide.data, t.defaults())}
                     onChange={(v) => update((d) => (d.slides[sel].data[f.key] = v))}
                   />
                 </label>
