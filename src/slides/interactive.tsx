@@ -25,6 +25,8 @@ export function SmileyRow({ counts }: { counts: number[] }) {
       setHops((h) => h.map((n, i) => (counts[i] > (p[i] ?? 0) ? n + 1 : n)));
     }
   }, [counts.join(',')]);
+  // Größe relativ zum größten Zähler: bleibt bei beliebig vielen Stimmen in der Zeile
+  const max = Math.max(1, ...counts);
   return (
     <div class="emojis">
       {SMILEYS.map((f, i) => (
@@ -32,7 +34,7 @@ export function SmileyRow({ counts }: { counts: number[] }) {
           <span
             key={hops[i]}
             class={hops[i] ? 'face hop' : 'face'}
-            style={{ fontSize: `${3 + Math.min(counts[i], 20) * 0.15}em` }}
+            style={{ fontSize: `${3 + (counts[i] / max) * 2.2}em` }}
           >
             {f}
           </span>
