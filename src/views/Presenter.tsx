@@ -6,6 +6,7 @@ import { types } from '../slides';
 import { Qr } from '../slides/static';
 import { createGuard } from '../lib/guard';
 import { createNameRegistry } from '../lib/names';
+import { joinUrlFor } from '../lib/joinurl';
 import { createCoalescer, liveDelay } from '../lib/pacing';
 import { phoneAssets, stripImages } from '../lib/assets';
 import { t, useLang } from '../lib/i18n';
@@ -173,7 +174,7 @@ export function Presenter({ id }: { id: string }) {
   if (!deck) return <div class="page">{t('editor.notFound')} <a href="#/">{t('editor.back')}</a></div>;
   const slide = deck.slides[index];
   const type = types[slide.type];
-  const joinUrl = `${location.origin}${location.pathname}#/join/${code}`;
+  const joinUrl = joinUrlFor(location.origin, import.meta.env.BASE_URL, code);
 
   return (
     <div class="present">

@@ -99,7 +99,7 @@ export const qrSlide: SlideType = {
       <h2>{data.title}</h2>
       <Qr url={ctx.joinUrl} />
       <p class="sub">
-        oder Code <b class="code">{ctx.code}</b> auf {location.host}
+        oder Code <b class="code">{ctx.code}</b> auf {ctx.joinUrl.replace(/^https?:\/\//, '').replace(/#.*$/, '')}
       </p>
     </div>
   ),
