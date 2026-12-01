@@ -1,0 +1,26 @@
+name: Supabase wachhalten
+
+# Free-Projekte werden nach einer Woche mit zu wenig Aktivität pausiert. Zweimal pro Woche eine kleine Abfrage.
+# Hinweis: GitHub deaktiviert geplante Workflows in öffentlichen Repos nach 60 Tagen ohne Repo-Aktivität (z. B. einen Push).
+# Schlägt der Lauf fehl (z. B. weil das Projekt schon pausiert ist), schickt GitHub eine E-Mail.
+on:
+  schedule:
+    - cron: '23 6 * * 1,4' # Montag und Donnerstag, 06:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/keepalive.mjs
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}

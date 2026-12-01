@@ -17,11 +17,17 @@ npm run build
 Ohne Supabase läuft ein Testmodus (BroadcastChannel): Präsentator-Tab und Teilnehmer-Tab im **selben Browser**. **Taste Q** blendet jederzeit einen großen QR-Code zum Beitreten ein.
 
 ## Supabase einrichten (für echte Handys)
-1. Kostenloses Projekt auf supabase.com anlegen. Keine Tabellen nötig – es wird nur *Realtime Broadcast* genutzt.
+1. Kostenloses Projekt auf supabase.com anlegen. Keine Tabellen nötig – es wird nur *Realtime Broadcast* genutzt (optional: die winzige Tabelle `keepalive`, siehe „Supabase wachhalten“).
 2. Lokal: `.env.local` mit `VITE_SUPABASE_URL=…` und `VITE_SUPABASE_ANON_KEY=…`.
 3. GitHub: Repo → Settings → Secrets and variables → Actions → *Variables*: dieselben zwei Werte anlegen.
    Der anon-Key ist öffentlich vorgesehen. Der Präsentator-Browser hält alle Antworten im Speicher
    (Neuladen verwirft sie) und verwirft Fluten und überlange Nachrichten (`src/lib/guard.ts`).
+
+## Supabase wachhalten (gegen die Pausierung im Free-Plan)
+Supabase pausiert Free-Projekte nach einer Woche mit zu wenig Datenbank-Aktivität (Warn-Mail etwa eine Woche vorher). Die App nutzt nur Realtime-Broadcast und keine Tabellen, deshalb würde zwischen zwei Veranstaltungen kaum Aktivität entstehen. Dagegen gibt es zwei Dinge:
+- **Wach-Ping:** Der Workflow `.github/workflows/supabase-keepalive.yml` läuft montags und donnerstags (und per „Run workflow“ von Hand) und führt `scripts/keepalive.mjs` aus: eine kleine Abfrage mit dem öffentlichen Schlüssel aus den GitHub-Variablen. Schlägt sie fehl (z. B. weil das Projekt schon pausiert ist), schickt GitHub eine E-Mail.
+- **Einmalige Einrichtung (empfohlen):** Im Supabase-Dashboard unter *SQL Editor → New query* den Inhalt von `supabase/keepalive.sql` einfügen und *Run* klicken. Das legt die winzige Tabelle `keepalive` an (nur lesbar für den öffentlichen Schlüssel), damit der Ping eine **echte Datenbank-Abfrage** stellt. Ohne die Tabelle erreicht der Ping nur die API (der Lauf meldet das als Warnung).
+- **Grenzen:** Supabase garantiert nicht, wie viel Aktivität genügt; der Ping ist die in der Doku genannte Methode („API-Aufrufe an das Projekt“), aber kein offizielles Keep-Alive. GitHub deaktiviert geplante Workflows in öffentlichen Repos nach 60 Tagen ohne Repo-Aktivität (ein Push genügt zum Reaktivieren). Ein bereits pausiertes Projekt wird nicht automatisch fortgesetzt: im Dashboard „Restore project“ (laut Supabase bis zu ein Jahr nach der Pause möglich). Wer das Projekt dauerhaft ohne Pausierung betreiben will, braucht den Pro-Plan.
 
 ## Bedienung
 - Präsentieren: Pfeiltasten/Leertaste blättern, **R** löst Quizfragen auf, **N** schaltet Etappen weiter
