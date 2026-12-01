@@ -7,18 +7,24 @@ export function tally(n: number, rs: Resp[]) {
   return c;
 }
 
+/** Fünf Gesichter von unzufrieden (1) bis zufrieden (5), für die Skala-Folie. */
+export const SMILEYS = ['😞', '🙁', '😐', '🙂', '😄'];
+
 export function Bars({
   options,
   counts,
   correct,
+  compact,
 }: {
   options: string[];
   counts: number[];
   correct?: number;
+  /** schmalere Balken, damit viele Zeilen auf eine Folie passen */
+  compact?: boolean;
 }) {
   const max = Math.max(1, ...counts);
   return (
-    <div class="bars">
+    <div class={'bars' + (compact ? ' compact' : '')}>
       {options.map((o, i) => (
         <div class={'bar' + (correct === i ? ' ok' : '')}>
           <span class="lbl">{o}</span>
@@ -184,37 +190,69 @@ export const scale: SlideType = {
   icon: '🎚️',
   category: 'Umfrage',
   interactive: true,
-  defaults: () => ({ question: 'Wie zufrieden seid ihr?', min: 1, max: 5 }),
+  defaults: () => ({ question: 'Wie zufrieden seid ihr?', min: 1, max: 5, display: 'numbers' }),
   fields: [
     { key: 'question', label: 'Frage', kind: 'text' },
-    { key: 'min', label: 'Minimum', kind: 'number' },
-    { key: 'max', label: 'Maximum', kind: 'number' },
+    {
+      key: 'display',
+      label: 'Anzeige',
+      kind: 'select',
+      options: [
+        { value: 'numbers', label: 'Zahlen (Minimum bis Maximum)' },
+        { value: 'smileys', label: '5 Smileys (Werte 1 bis 5)' },
+      ],
+    },
+    { key: 'min', label: 'Minimum (nur Zahlen)', kind: 'number' },
+    { key: 'max', label: 'Maximum (nur Zahlen)', kind: 'number' },
   ],
   Stage: ({ data, ctx }) => {
     const vals = ctx.responses.map((r) => Number(r.data));
     const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+    if (data.display === 'smileys') {
+      const counts = SMILEYS.map((_, i) => vals.filter((v) => v === i + 1).length);
+      return (
+        <div class="col">
+          <h2>{data.question}</h2>
+          <p class="sub">Ø {avg.toFixed(1)} ({vals.length} Stimmen)</p>
+          <div class="emojis">
+            {SMILEYS.map((f, i) => (
+              <div class="em">
+                <span style={{ fontSize: `${3 + Math.min(counts[i], 20) * 0.15}em` }}>{f}</span>
+                <b>{counts[i]}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
     const steps = Array.from({ length: data.max - data.min + 1 }, (_, i) => String(data.min + i));
     const counts = steps.map((_, i) => vals.filter((v) => v === data.min + i).length);
     return (
       <div class="col">
         <h2>{data.question}</h2>
         <p class="sub">Ø {avg.toFixed(2)} ({vals.length} Stimmen)</p>
-        <Bars options={steps} counts={counts} />
+        <Bars options={steps} counts={counts} compact={steps.length > 6} />
       </div>
     );
   },
   Player: ({ data, submit, mine }) => {
-    const steps = Array.from({ length: data.max - data.min + 1 }, (_, i) => data.min + i);
+    const smileys = data.display === 'smileys';
+    const steps = smileys ? [1, 2, 3, 4, 5] : Array.from({ length: data.max - data.min + 1 }, (_, i) => data.min + i);
     return (
       <>
         <h3>{data.question}</h3>
         <div class="choices row">
           {steps.map((s) => (
-            <button class={'choice' + (mine[0]?.data === s ? ' picked' : '')} disabled={mine.length > 0} onClick={() => submit(s)}>
-              {s}
+            <button
+              class={'choice' + (smileys ? ' big' : '') + (mine[0]?.data === s ? ' picked' : '')}
+              disabled={mine.length > 0}
+              onClick={() => submit(s)}
+            >
+              {smileys ? SMILEYS[s - 1] : s}
             </button>
           ))}
         </div>
+        {mine.length > 0 && <p class="hint">✓ Antwort gesendet</p>}
       </>
     );
   },

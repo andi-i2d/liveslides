@@ -57,6 +57,9 @@ textarea { min-height:90px; }
 .bars { display:flex; flex-direction:column; gap:.6em; }
 .bars .bar { display:flex; align-items:center; gap:.8em; background:var(--box); color:var(--fg); border-radius:8px; padding:.5em .8em; position:relative; overflow:hidden; font-size:1.3em; }
 .bars .bar.ok { outline:3px solid var(--ok); }
+.bars.compact { gap:.25em; }
+.bars.compact .bar { padding:.15em .8em; font-size:1.05em; }
+.bars.compact .lbl { min-width:3em; }
 .bars .lbl { z-index:1; min-width:8em; }
 .bars .fill { position:absolute; left:0; top:0; bottom:0; background:var(--acc); opacity:.45; transition:width .4s; }
 .bars .n { margin-left:auto; z-index:1; font-weight:700; }
