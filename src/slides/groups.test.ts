@@ -14,7 +14,7 @@ describe('Folienauswahl: präsentierend und interaktiv', () => {
   it('präsentierend sind genau die Folien ohne Eingaben vom Publikum', () => {
     const present = g.present.flatMap((x) => x.types.map((t) => t.id)).sort();
     expect(present).toEqual(
-      ['title', 'content', 'listing', 'quote', 'image', 'video', 'diagram', 'comparison', 'swot', 'chart', 'qr', 'leaderboard', 'spinner', 'timer', 'calm', 'lookback'].sort(),
+      ['title', 'content', 'listing', 'quote', 'image', 'video', 'diagram', 'comparison', 'swot', 'chart', 'qr', 'leaderboard', 'cluster', 'spinner', 'timer', 'calm', 'lookback'].sort(),
     );
     // Gegenprobe: präsentierende Folien haben keinen Handy-Player, interaktive schon
     for (const t of typeList) {
@@ -43,6 +43,7 @@ describe('Folienauswahl: präsentierend und interaktiv', () => {
     const by = (id: string) => typeList.find((t) => t.id === id)!;
     expect(modeOf(by('leaderboard'))).toBe('present');
     expect(groupOf(by('leaderboard'))).toBe('Auswertung');
+    expect(groupOf(by('cluster'))).toBe('Auswertung'); // Sortierwand wertet die Ideenwände aus
     expect(groupOf(by('spinner'))).toBe('Werkzeuge');
     expect(groupOf(by('duckrace'))).toBe('Spiel');
   });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Resp, SlideType } from '../lib/types';
 
 export function tally(n: number, rs: Resp[]) {
@@ -54,17 +54,73 @@ export function Bars({
   options: string[];
   counts: number[];
   correct?: number;
-  /** schmalere Balken, damit viele Zeilen auf eine Folie passen */
+  /** schmalere Balken, damit viele Zeilen auf eine Folie passen (Standard: ab 7 Zeilen) */
   compact?: boolean;
 }) {
   const max = Math.max(1, ...counts);
+  const slim = compact ?? options.length > 6;
   return (
-    <div class={'bars' + (compact ? ' compact' : '')}>
+    <div class={'bars' + (slim ? ' compact' : '')}>
       {options.map((o, i) => (
         <div class={'bar' + (correct === i ? ' ok' : '')}>
           <span class="lbl">{o}</span>
           <span class="fill" style={{ width: `${(counts[i] / max) * 100}%` }} />
           <span class="n">{counts[i]}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Reihenfolge der Einträge nach Wert absteigend; bei Gleichstand bleibt die ursprüngliche Reihenfolge. */
+export function rankOrder(counts: number[]): number[] {
+  return counts.map((_, i) => i).sort((a, b) => counts[b] - counts[a] || a - b);
+}
+
+/**
+ * Balken, die live nach Wert sortiert sind: der größte steht oben, Zeilen rutschen weich an ihren
+ * neuen Platz. Die ersten `top` Zeilen mit mindestens einem Punkt sind hervorgehoben.
+ */
+export function SortedBars({
+  options,
+  counts,
+  top = 3,
+  format,
+}: {
+  options: string[];
+  counts: number[];
+  top?: number;
+  /** Anzeige des Werts (sortiert wird immer nach dem ungerundeten Wert) */
+  format?: (n: number) => string;
+}) {
+  const max = Math.max(1, ...counts);
+  const slim = options.length > 6;
+  const order = rankOrder(counts);
+  const rows = useRef(new Map<number, HTMLElement>());
+  const tops = useRef(new Map<number, number>());
+  // FLIP: alte und neue Position vergleichen und die Differenz weich ausgleichen
+  useLayoutEffect(() => {
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    rows.current.forEach((el, i) => {
+      const y = el.offsetTop;
+      const before = tops.current.get(i);
+      if (!reduce && before !== undefined && before !== y && typeof el.animate === 'function') {
+        el.animate([{ transform: `translateY(${before - y}px)` }, { transform: 'translateY(0)' }], { duration: 450, easing: 'ease' });
+      }
+      tops.current.set(i, y);
+    });
+  }, [order.join(','), options.length]);
+  return (
+    <div class={'bars sorted' + (slim ? ' compact' : '')}>
+      {order.map((i, rank) => (
+        <div
+          key={i}
+          ref={(el) => { if (el) rows.current.set(i, el); else rows.current.delete(i); }}
+          class={'bar' + (rank < top && counts[i] > 0 ? ' top' : '')}
+        >
+          <span class="lbl">{options[i]}</span>
+          <span class="fill" style={{ width: `${(counts[i] / max) * 100}%` }} />
+          <span class="n">{format ? format(counts[i]) : counts[i]}</span>
         </div>
       ))}
     </div>

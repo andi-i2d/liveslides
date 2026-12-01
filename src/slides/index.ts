@@ -12,11 +12,12 @@ import {
 import { annotate, drawAnswer, guessImage, hotspots, mapQuiz, photoShare, pinImage, pinQuiz } from './media';
 import { categorise, correctOrder, crossword, fillBlanks, guessNumber, matchPairs, missingLetters, shortAnswer, trueFalseQuiz, youtubeQuiz } from './quiz2';
 import { brainstorm, emoji, ideaBoard, matching, matrix, radar, ranking, split, survey, trueFalse } from './poll2';
+import { clusterSlide } from './cluster';
 
 /** Registry: neuer Folientyp = hier eintragen. */
 const list: SlideType[] = [
   titleSlide, contentSlide, listSlide, quote, image, video, diagram, comparison, swot, chart, qrSlide,
-  poll, emoji, trueFalse, wordcloud, openEnded, scale, ranking, matching, matrix, radar, split, ideaBoard, brainstorm, survey, qa,
+  poll, emoji, trueFalse, wordcloud, openEnded, scale, ranking, matching, matrix, radar, split, ideaBoard, brainstorm, survey, qa, clusterSlide,
   pinImage, hotspots, annotate, drawAnswer, photoShare,
   spinner, timer, calm, groupMaker, pairMaker, duckRace, halloweenRace, tournament, retro, mindmap, personality, lookBack, escapeRoom, pumpkin,
   pickABoo, bubbleRush, treasureHunt,

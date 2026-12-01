@@ -13,6 +13,9 @@ import { cloudReady, cloudSavePhoto, cloudSaveResults, useCloudStatus } from '..
 import { dataUrlToBlob, pendingDrops, photoFileName } from '../lib/drops';
 import { hasAnyResponse } from '../lib/results';
 
+/** Soll der Präsentator die Antworten dieser Folie live an die Handys spiegeln (Abstimmung über Ideen)? */
+const isLive = (s: { type: string; data: any }) => !!(types[s.type].live || types[s.type].liveWhen?.(s.data));
+
 export function Presenter({ id }: { id: string }) {
   useLang();
   const deck = useMemo(() => getDeck(id), [id]);
@@ -100,14 +103,15 @@ export function Presenter({ id }: { id: string }) {
   useEffect(() => {
     if (!deck) return;
     const s = deck.slides[index];
-    if (!types[s.type].live) return;
+    if (!isLive(s)) return;
     // Drosselung: höchstens eine Spiegelung je Zeitfenster; es wird immer der neueste Stand gesendet.
     if (liveTimer.current) return;
     liveTimer.current = setTimeout(() => {
       liveTimer.current = null;
       const cur = deck.slides[stateRef.current.index];
-      if (cur && types[cur.type].live)
-        ch.current?.send({ t: 'live', slideId: cur.id, responses: (allRef.current[cur.id] ?? []).slice(-300) });
+      // Ideenwand mit Unterstützen (liveWhen): bis 700 Antworten (Ideen und Stimmen sind kurz, ca. 160 KB < 256-KB-Limit)
+      if (cur && isLive(cur))
+        ch.current?.send({ t: 'live', slideId: cur.id, responses: (allRef.current[cur.id] ?? []).slice(types[cur.type].live ? -300 : -700) });
     }, liveDelay(seen.current.size));
   }, [all, index]);
   useEffect(() => () => { if (liveTimer.current) clearTimeout(liveTimer.current); }, []);

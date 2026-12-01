@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { SlideType } from '../lib/types';
-import { Bars, Choice, tally } from './interactive';
+import { Bars, Choice, SortedBars, tally } from './interactive';
 import { avgVectors, ideasWithVotes, merge, rankScores } from './ideas';
 
 const clean = (a: string[]) => a.filter((s) => s.trim());
@@ -294,12 +294,13 @@ export const split: SlideType = {
   ],
   Stage: ({ data, ctx }) => {
     const items = clean(data.items);
-    const avg = avgVectors(items.length, ctx.responses).map((v) => Math.round(v * 10) / 10);
+    // ungerundet sortieren, erst die Anzeige rundet (sonst entscheidet bei knappen Abständen die Eingabereihenfolge)
+    const avg = avgVectors(items.length, ctx.responses);
     return (
       <div class="col">
         <h2>{data.question}</h2>
-        <p class="sub">Durchschnitt von {ctx.responses.length} Personen</p>
-        <Bars options={items} counts={avg} />
+        <p class="sub">Durchschnitt von {ctx.responses.length} Personen · die obersten drei sind hervorgehoben</p>
+        <SortedBars options={items} counts={avg} top={3} format={(n) => (Math.round(n * 100) / 100).toString()} />
       </div>
     );
   },
@@ -323,44 +324,7 @@ export const split: SlideType = {
   },
 };
 
-export const ideaBoard: SlideType = {
-  id: 'ideaboard',
-  label: 'Ideenwand',
-  icon: '🗒️',
-  category: 'Umfrage',
-  interactive: true,
-  multi: true,
-  defaults: () => ({ question: 'Eure Ideen?', max: 3 }),
-  fields: [
-    { key: 'question', label: 'Frage', kind: 'text' },
-    { key: 'max', label: 'Ideen pro Person', kind: 'number' },
-  ],
-  Stage: ({ data, ctx }) => (
-    <div class="col">
-      <h2>{data.question}</h2>
-      <div class="cards">
-        {ctx.responses.map((r, i) => (
-          <div class="card sticky" style={{ background: COLORS[i % 8] + '55', transform: `rotate(${((i * 7) % 5) - 2}deg)` }}>{String(r.data)}</div>
-        ))}
-      </div>
-    </div>
-  ),
-  Player: ({ data, submit, mine }) => {
-    const [v, setV] = useState('');
-    const left = Number(data.max) - mine.length;
-    return (
-      <>
-        <h3>{data.question}</h3>
-        {left > 0 ? (
-          <>
-            <textarea value={v} maxLength={140} onInput={(e) => setV((e.target as HTMLTextAreaElement).value)} />
-            <button class="btn primary" onClick={() => { if (v.trim()) { submit(v.trim()); setV(''); } }}>Aufhängen ({left} übrig)</button>
-          </>
-        ) : <p class="hint">✓ Alle Ideen gesendet</p>}
-      </>
-    );
-  },
-};
+export { ideaBoard } from './ideaboard';
 
 export const brainstorm: SlideType = {
   id: 'brainstorm',

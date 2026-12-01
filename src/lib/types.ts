@@ -52,6 +52,8 @@ export interface SlideType {
   multi?: boolean;
   /** true: Präsentator spiegelt alle Antworten an die Handys (Player bekommt `live`). Nicht für große Antworten! */
   live?: boolean;
+  /** wie `live`, aber nur für Folien, deren Einstellungen es verlangen (z. B. Ideenwand mit „Unterstützen“) */
+  liveWhen?(data: any): boolean;
   /** true: Folie hat Etappen; Präsentator bekommt einen „Schritt“-Knopf */
   steps?: boolean;
   /** true: der Player (Handy) zeigt die Bilder der Folie (kind:'image'); eingebettete Bilder werden dann separat gesendet */

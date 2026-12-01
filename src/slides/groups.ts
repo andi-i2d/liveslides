@@ -7,12 +7,12 @@ export const modeOf = (t: SlideType): Mode => (t.interactive ? 'interactive' : '
 
 /**
  * Gruppenname innerhalb des Modus. Präsentierende Folien aus Spiel/Quiz heißen „Werkzeuge“ (Glücksrad, Timer …)
- * bzw. „Auswertung“ (Rangliste), damit sie nicht unter Spielen oder Quiz einsortiert werden.
+ * bzw. „Auswertung“ (Rangliste, Sortierwand), damit sie nicht unter Spielen, Quiz oder Umfragen einsortiert werden.
  */
 export function groupOf(t: SlideType): string {
   if (t.interactive) return t.category;
   if (t.category === 'Spiel') return 'Werkzeuge';
-  if (t.category === 'Quiz') return 'Auswertung';
+  if (t.category === 'Quiz' || t.category === 'Umfrage') return 'Auswertung';
   return t.category;
 }
 
