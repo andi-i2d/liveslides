@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Resp, SlideType } from '../lib/types';
 
 export function tally(n: number, rs: Resp[]) {
@@ -9,6 +9,39 @@ export function tally(n: number, rs: Resp[]) {
 
 /** Fünf Gesichter von unzufrieden (1) bis zufrieden (5), für die Skala-Folie. */
 export const SMILEYS = ['😞', '🙁', '😐', '🙂', '😄'];
+
+/**
+ * Smileys mit Stimmenzahl für den Beamer. Trifft eine neue Stimme ein, hüpft genau dieser Smiley
+ * (der Schlüssel `hops[i]` startet die CSS-Animation neu). Beim ersten Anzeigen hüpft nichts.
+ */
+export function SmileyRow({ counts }: { counts: number[] }) {
+  const prev = useRef<number[] | null>(null);
+  const [hops, setHops] = useState<number[]>(() => counts.map(() => 0));
+  useEffect(() => {
+    const p = prev.current;
+    prev.current = counts;
+    if (!p) return;
+    if (counts.some((c, i) => c > (p[i] ?? 0))) {
+      setHops((h) => h.map((n, i) => (counts[i] > (p[i] ?? 0) ? n + 1 : n)));
+    }
+  }, [counts.join(',')]);
+  return (
+    <div class="emojis">
+      {SMILEYS.map((f, i) => (
+        <div class="em">
+          <span
+            key={hops[i]}
+            class={hops[i] ? 'face hop' : 'face'}
+            style={{ fontSize: `${3 + Math.min(counts[i], 20) * 0.15}em` }}
+          >
+            {f}
+          </span>
+          <b>{counts[i]}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function Bars({
   options,
@@ -214,14 +247,7 @@ export const scale: SlideType = {
         <div class="col">
           <h2>{data.question}</h2>
           <p class="sub">Ø {avg.toFixed(1)} ({vals.length} Stimmen)</p>
-          <div class="emojis">
-            {SMILEYS.map((f, i) => (
-              <div class="em">
-                <span style={{ fontSize: `${3 + Math.min(counts[i], 20) * 0.15}em` }}>{f}</span>
-                <b>{counts[i]}</b>
-              </div>
-            ))}
-          </div>
+          <SmileyRow counts={counts} />
         </div>
       );
     }

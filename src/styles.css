@@ -101,6 +101,17 @@ textarea { min-height:90px; }
 .emojis { display:flex; gap:2em; justify-content:center; align-items:flex-end; margin-top:1em; }
 .em { display:flex; flex-direction:column; align-items:center; gap:.3em; font-size:1.4em; }
 .choice.big { font-size:2.2rem; padding:12px 20px; }
+/* Smileys der Skala-Folie: hüpfen, wenn eine neue Stimme eintrifft */
+.em .face { display:inline-block; line-height:1.1; transition:font-size .3s; }
+.em .face.hop { animation:face-hop .7s cubic-bezier(.3,.7,.4,1); }
+@keyframes face-hop {
+  0%   { transform:translateY(0) scale(1); }
+  25%  { transform:translateY(-.55em) scale(1.25) rotate(-8deg); }
+  50%  { transform:translateY(0) scale(.92) rotate(5deg); }
+  70%  { transform:translateY(-.2em) scale(1.06) rotate(-3deg); }
+  100% { transform:translateY(0) scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) { .em .face.hop { animation:none; } }
 .rank { display:flex; gap:8px; align-items:center; padding:8px 10px; background:var(--panel); border-radius:10px; margin:6px 0; }
 .sticky { color:var(--fg); font-size:1.2em; box-shadow:0 3px 8px #0002; }
 .page label { display:block; margin:8px 0; }
