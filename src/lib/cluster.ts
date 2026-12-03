@@ -157,6 +157,26 @@ export const clusterState = (id: string): ClusterState => {
 export const subscribeCluster = (f: () => void) => { subs.add(f); return () => void subs.delete(f); };
 const notify = () => subs.forEach((f) => f());
 
+/** Sortierung einer Wand für die Ergebnisdatei (damit Rückschau und PDF sie zeigen können). */
+export interface SavedCluster { assign: Record<string, number>; same: Record<string, string>; manual: string[] }
+
+export function snapshotClusters(deck: Deck): Record<string, SavedCluster> {
+  const out: Record<string, SavedCluster> = {};
+  for (const s of deck.slides) {
+    if (s.type !== 'cluster') continue;
+    const c = states.get(`${deck.id}:${s.id}`);
+    if (c && (Object.keys(c.assign).length || Object.keys(c.same).length)) out[s.id] = { assign: c.assign, same: c.same, manual: [...c.manual] };
+  }
+  return out;
+}
+
+/** Gespeicherte Sortierung in den Speicher zurücklegen (Rückschau). `deckId` ist die ID des Rückschau-Decks. */
+export function restoreClusters(deckId: string, saved: Record<string, SavedCluster> = {}) {
+  for (const [slideId, c] of Object.entries(saved)) {
+    states.set(`${deckId}:${slideId}`, { assign: { ...c.assign }, same: { ...c.same }, manual: new Set(c.manual), confirmed: false });
+  }
+}
+
 /** Verschiebt eine ganze Karte (alle ihre Ideen) in ein Thema; `null` = zurück nach „Unsortiert“. */
 export function moveGroup(id: string, g: Group, topic: number | null) {
   const s = clusterState(id);

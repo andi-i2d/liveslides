@@ -87,10 +87,14 @@ function ClusterBoard({ data, ctx }: { data: any; ctx: any }) {
         <span class="cl-count">
           {ideas.length} Ideen{groups.length < ideas.length ? ` · ${groups.length} Karten` : ''} · {sortedIdeas} zugeordnet
         </span>
-        <button class="btn primary" disabled={busy || !ideas.length} onClick={suggest}>
-          {busy ? '… KI arbeitet' : '🤖 KI-Vorschlag'}
-        </button>
-        <button class="btn" disabled={busy || !sortedIdeas} onClick={() => { resetClusters(id); setSel(null); setMsg(''); }}>↺ Zurücksetzen</button>
+        {!ctx.readonly && (
+          <>
+            <button class="btn primary" disabled={busy || !ideas.length} onClick={suggest}>
+              {busy ? '… KI arbeitet' : '🤖 KI-Vorschlag'}
+            </button>
+            <button class="btn" disabled={busy || !sortedIdeas} onClick={() => { resetClusters(id); setSel(null); setMsg(''); }}>↺ Zurücksetzen</button>
+          </>
+        )}
       </div>
       {msg && <p class={'cl-msg' + (msg.startsWith('⚠') ? ' err' : '')}>{msg}</p>}
       {colored && (

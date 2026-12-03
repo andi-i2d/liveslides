@@ -70,6 +70,8 @@ export function cloudSaveResults(deck: Deck, all: Record<string, Resp[]>, meta: 
 
 export const cloudListDecks = () => drive.listDecks(env());
 export const cloudLoadDeck = (id: string) => drive.getJson<Deck>(env(), id);
+export const cloudListResults = () => drive.listResults(env());
+export const cloudLoadResults = (id: string) => drive.getJson<unknown>(env(), id);
 export const cloudListImages = (search?: string) => drive.listImages(env(), search);
 export const cloudGetBlob = (id: string) => drive.getBlob(env(), id);
 

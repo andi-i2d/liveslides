@@ -120,7 +120,7 @@ textarea { min-height:90px; }
 /* Phase 2: visuelle Folien */
 .quote { font-size:2.6em; font-style:italic; max-width:80%; margin:0; }
 .video { width:100%; height:100%; border:0; border-radius:12px; }
-.chart { width:100%; max-height:70%; }
+.chart { width:100%; max-height:68vh; }
 .steps { display:flex; gap:1em; align-items:stretch; margin-top:1em; }
 .step { flex:1; padding:1em; border-radius:12px; font-size:1.3em; display:flex; flex-direction:column; gap:.4em; color:#fff; }
 .step b { font-size:1.8em; opacity:.8; }
@@ -280,3 +280,29 @@ button.thumb { color:var(--fg); text-align:left; font:inherit; cursor:pointer; w
 .canvas { position:relative; }
 .phonetoggle { position:absolute; right:14px; top:12px; }
 .phonetoggle.on { background:var(--acc); border-color:var(--acc); }
+
+/* Rückschau */
+.review .stage { overflow:auto; }
+.review .bar select { max-width:22em; font-family:inherit; }
+
+/* Ergebnisse als PDF: Auswahlfenster am Bildschirm, Bericht nur im Druck */
+.pdfroot { position:fixed; inset:0; background:#0008; display:flex; align-items:center; justify-content:center; z-index:20; }
+.pdfdialog { background:#fff; border-radius:12px; padding:20px; width:min(560px, 92vw); max-height:86vh; overflow:auto; }
+.pdfpick { display:flex; gap:.6em; align-items:flex-start; margin:.35em 0; }
+.report { display:none; }
+@media print {
+  @page { size:A4; margin:16mm; }
+  html, body { height:auto; background:#fff; }
+  body:has(.pdfroot) > :not(.pdfroot) { display:none !important; }
+  .pdfroot { position:static; display:block; background:none; }
+  .pdfdialog { display:none; }
+  .report { display:block; font-size:10.5pt; color:#212121; }
+  .report h1 { font-size:18pt; margin:0 0 2mm; }
+  .report h2 { font-size:13pt; margin:7mm 0 1mm; color:#146c7a; break-after:avoid; }
+  .report .meta { color:#5f6368; margin:0 0 2mm; break-after:avoid; }
+  .report table { width:100%; border-collapse:collapse; }
+  .report th, .report td { border-bottom:1px solid #ddd; padding:1.5mm 2mm; text-align:left; vertical-align:top; }
+  .report th { background:#f4f4f4; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .report thead { display:table-header-group; }
+  .report tr { break-inside:avoid; }
+}

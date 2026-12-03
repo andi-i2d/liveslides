@@ -39,6 +39,8 @@ export interface StageCtx {
   /** Etappe (vom Präsentator weitergeschaltet, Taste N) */
   step: number;
   next: () => void;
+  /** Rückschau: nur ansehen, nichts verändern und nichts nach außen senden */
+  readonly?: boolean;
 }
 
 /** Plugin-Schnittstelle: ein Folientyp = ein Eintrag in der Registry. */

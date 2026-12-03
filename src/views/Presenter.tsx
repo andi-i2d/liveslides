@@ -13,6 +13,8 @@ import { t, useLang } from '../lib/i18n';
 import { cloudReady, cloudSavePhoto, cloudSaveResults, useCloudStatus } from '../lib/cloud';
 import { dataUrlToBlob, pendingDrops, photoFileName } from '../lib/drops';
 import { hasAnyResponse } from '../lib/results';
+import { subscribeCluster } from '../lib/cluster';
+import { PdfDialog } from './PdfDialog';
 
 /** Soll der Präsentator die Antworten dieser Folie live an die Handys spiegeln (Abstimmung über Ideen)? */
 const isLive = (s: { type: string; data: any }) => !!(types[s.type].live || types[s.type].liveWhen?.(s.data));
@@ -28,6 +30,10 @@ export function Presenter({ id }: { id: string }) {
   const [reveal, setReveal] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const cloud = useCloudStatus();
+  const [pdf, setPdf] = useState(false);
+  /** zählt Änderungen an Sortierwänden, damit auch sie gespeichert werden */
+  const [sorted, setSorted] = useState(0);
+  useEffect(() => subscribeCluster(() => setSorted((n) => n + 1)), []);
   /** Etappe innerhalb einer Folie (Turnier-Duell, Retro-Phase …); wird an die Handys gesendet. */
   const [step, setStep] = useState(0);
   useEffect(() => {
@@ -149,7 +155,7 @@ export function Presenter({ id }: { id: string }) {
     if (!hasAnyResponse(all)) return;
     const timer = setTimeout(() => saveRef.current(), 5000);
     return () => clearTimeout(timer);
-  }, [all, index]);
+  }, [all, index, sorted]);
   // Beim Verlassen der Präsentation ein letztes Mal speichern
   useEffect(() => () => saveRef.current(), []);
 
@@ -206,11 +212,13 @@ export function Presenter({ id }: { id: string }) {
             {cloud.state === 'saving' ? t('cloud.saving') : cloud.state === 'error' ? t('cloud.error') : cloud.state === 'saved' ? t('cloud.saved') : '☁'}
           </button>
         )}
+        <button onClick={() => setPdf(true)} title={t('pdf.title')}>📄 PDF</button>
         <span title="Teilnehmer">👥 {players}</span>
         <button class={showQr ? 'on' : ''} title="Q" aria-pressed={showQr} onClick={() => setShowQr((v) => !v)}>▦ {t('qr.show')}</button>
         <span>{t('present.code')} <b class="code">{code}</b></span>
         <button aria-label={t('a11y.fullscreen')} onClick={() => document.documentElement.requestFullscreen?.()}>⛶</button>
       </footer>
+      {pdf && <PdfDialog deck={deck} all={all} startedAt={startedAt} participants={seen.current.size} onClose={() => setPdf(false)} />}
     </div>
   );
 }

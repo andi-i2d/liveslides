@@ -8,6 +8,7 @@ import { Home } from './views/Home';
 import { Editor } from './views/Editor';
 import { Presenter } from './views/Presenter';
 import { Join } from './views/Join';
+import { Review } from './views/Review';
 import { t } from './lib/i18n';
 import { AuthGate } from './views/Login';
 import { restore } from './lib/google';
@@ -45,6 +46,7 @@ function App() {
         {view === 'edit' ? <Editor key={arg} id={arg} /> :
          view === 'present' ? <Presenter key={arg} id={arg} /> :
          view === 'join' ? <Join key={arg} code={arg ?? ''} /> :
+         view === 'review' ? <Review /> :
          <Home />}
       </AuthGate>
     </ErrorBoundary>

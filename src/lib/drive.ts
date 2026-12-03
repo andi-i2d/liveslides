@@ -199,6 +199,23 @@ export async function listDecks(env: DriveEnv): Promise<DriveFile[]> {
     .map((f) => ({ id: f.id, name: f.name, modifiedTime: f.modifiedTime, folder: byId.get(f.parents!.find((p) => byId.has(p))!) }));
 }
 
+/** Alle gespeicherten Ergebnisdateien aus den Präsentationsordnern, neueste Durchläufe zuerst. */
+export async function listResults(env: DriveEnv): Promise<DriveFile[]> {
+  const root = await rootFolder(env);
+  const folders = await list<{ id: string; name: string }>(env, `'${q(root)}' in parents and mimeType='${FOLDER}' and trashed=false`, 'id,name');
+  const byId = new Map(folders.map((f) => [f.id, f.name]));
+  const files = await list<{ id: string; name: string; modifiedTime: string; parents?: string[] }>(
+    env,
+    `appProperties has { key='${APP}' and value='results' } and trashed=false`,
+    'id,name,modifiedTime,parents',
+    '&corpora=allDrives&orderBy=modifiedTime desc',
+  );
+  return files
+    .filter((f) => f.parents?.some((p) => byId.has(p)))
+    .map((f) => ({ id: f.id, name: f.name, modifiedTime: f.modifiedTime, folder: byId.get(f.parents!.find((p) => byId.has(p))!) }))
+    .sort((a, b) => b.name.localeCompare(a.name)); // Dateiname beginnt mit Datum und Uhrzeit
+}
+
 export async function getJson<T = unknown>(env: DriveEnv, id: string): Promise<T> {
   const r = await call(env, `${API}/files/${enc(id)}?alt=media&${SHARED}`);
   return r.json();

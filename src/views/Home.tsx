@@ -155,6 +155,10 @@ export function Home() {
         </label>
       </section>
       {auth.user && <DriveImport onImported={() => setDecks(loadDecks())} />}
+      <section>
+        <h3>{t('review.title')}</h3>
+        <a class="btn" href="#/review">{t('review.link')}</a>
+      </section>
     </div>
   );
 }
